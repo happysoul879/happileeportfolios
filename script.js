@@ -7,7 +7,8 @@ const projects = [
 {name:"Gen Z Chat",description:"A real-time messaging experience with profiles, private chats, statuses, media sharing and stickers.",category:"Social",icon:"GZ",url:"https://pulsechat-8ol72b.v2.appdeploy.ai/"},
 {name:"Volt & Co. Gadgets",description:"A responsive gadget store with product discovery, filters, product details and a cart experience.",category:"Commerce",icon:"VC",url:"https://volt-co-gadgets-kk5o73.v2.appdeploy.ai/"},
 {name:"Pinboard",description:"A Pinterest-inspired discovery app with a masonry feed, search, collections and create-pin flow.",category:"Creative",icon:"PB",url:"https://pinboard-pinterest-clone-s6xell.v2.appdeploy.ai/"},
-{name:"SchoolHub Management",description:"An administration dashboard for student records, attendance, classes, fees and school updates.",category:"Education",icon:"SH",url:"https://schoolhub-management-vk5cn1.v2.appdeploy.ai/"}
+{name:"SchoolHub Management",description:"An administration dashboard for student records, attendance, classes, fees and school updates.",category:"Education",icon:"SH",url:"https://schoolhub-management-vk5cn1.v2.appdeploy.ai/"},
+{name:"Calculator",description:"A clean, responsive everyday calculator with keyboard support, percentages, backspace and essential arithmetic.",category:"Utility",icon:"CAL",url:"/calculator/"}
 ];
 const categories=["All",...new Set(projects.map(p=>p.category))];
 const grid=document.querySelector("#project-grid"),filters=document.querySelector("#filters"),searchInput=document.querySelector("#project-search"),count=document.querySelector("#project-count"),emptyState=document.querySelector("#empty-state");
