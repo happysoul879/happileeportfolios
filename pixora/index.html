@@ -1,0 +1,1000 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIXORA STUDIO 2.0 — Photo Editor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:#101113;
+  --panel:#191a1e;
+  --panel2:#22242a;
+  --line:#303239;
+  --text:#f6f6f7;
+  --muted:#92949e;
+  --accent:#ff7138;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;min-height:100vh;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.topbar{
+  height:66px;padding:0 22px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  background:#151619;position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-weight:800;font-size:21px}
+.logo{
+  width:34px;height:34px;border-radius:11px;background:var(--accent);
+  display:grid;place-items:center;color:#111;font-size:21px;
+}
+.brand span{color:var(--accent)}
+.top-actions{display:flex;align-items:center;gap:9px}
+.btn{
+  border:1px solid var(--line);background:var(--panel2);
+  color:white;border-radius:9px;padding:10px 14px;font-size:12px;
+  font-weight:700;transition:.2s;
+}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#17100c}
+.btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.save-status{font-size:10px;color:#a5a7af;white-space:nowrap}
+.save-status.saving{color:#ffc078}
+.save-status.saved{color:#80d6a4}
+.save-status.error{color:#ff8c75}
+.workspace{
+  display:grid;grid-template-columns:235px minmax(0,1fr) 275px;
+  min-height:calc(100vh - 66px);
+}
+.sidebar{background:var(--panel);padding:18px 12px;border-right:1px solid var(--line)}
+.rightbar{border-left:1px solid var(--line);background:var(--panel);padding:19px 15px}
+.section-title{
+  color:var(--muted);font-size:10px;letter-spacing:1.5px;
+  font-weight:800;margin:5px 8px 13px;
+}
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:23px}
+.tool{
+  background:transparent;border:1px solid transparent;color:#aaa;
+  border-radius:10px;min-height:73px;padding:9px 3px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  font-size:10px;transition:.2s;
+}
+.tool .ico{font-size:21px}
+.tool:hover,.tool.active{background:#30231e;border-color:#75422e;color:#ff966b}
+.upload-box{
+  border:1px dashed #555761;border-radius:12px;padding:18px 8px;
+  text-align:center;margin:5px 2px 22px;cursor:pointer;
+  background:#202126;
+}
+.upload-box:hover{border-color:var(--accent)}
+.upload-box .big{font-size:27px;margin-bottom:7px}
+.upload-box p{font-size:11px;color:var(--muted);line-height:1.6}
+.upload-box strong{color:var(--accent)}
+.main{display:flex;flex-direction:column;min-width:0}
+.canvas-toolbar{
+  height:52px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 17px;border-bottom:1px solid var(--line);gap:8px;
+}
+.canvas-toolbar span{font-size:11px;color:var(--muted)}
+.canvas-actions{display:flex;gap:6px}
+.mini{
+  border:1px solid var(--line);background:var(--panel);
+  color:#ccc;padding:7px 10px;border-radius:7px;font-size:11px;
+}
+.mini:hover{color:var(--accent)}
+.stage{
+  flex:1;min-height:450px;padding:25px;
+  display:flex;align-items:center;justify-content:center;
+  background-color:#141519;
+  background-image:radial-gradient(#303137 1px,transparent 1px);
+  background-size:18px 18px;
+  overflow:auto;
+}
+.canvas-wrap {
+  overflow: visible;
+  transform: translateZ(0);
+}
+
+canvas {
+  transform-origin: center center;
+  transition: transform .15s ease;
+  cursor: crosshair;
+}
+
+.stage {
+  touch-action: pan-x pan-y;
+}
+.canvas-wrap{
+  position:relative;max-width:100%;max-height:100%;
+  display:flex;align-items:center;justify-content:center;
+}
+canvas{
+  display:block;max-width:100%;max-height:calc(100vh - 200px);
+  object-fit:contain;background:#25262a;
+  box-shadow:0 15px 55px #0009;
+  touch-action:none;
+}
+.empty{
+  text-align:center;color:var(--muted);max-width:320px;padding:25px;
+}
+.empty .symbol{font-size:55px;margin-bottom:16px}
+.empty h2{color:white;font-family:'Space Grotesk';font-size:23px;margin-bottom:8px}
+.empty p{font-size:12px;line-height:1.7;margin-bottom:18px}
+.empty button{background:var(--accent);color:#15100c;border:0;border-radius:9px;padding:12px 18px;font-weight:800}
+.panel-heading{font-family:'Space Grotesk';font-size:17px;margin:3px 0 5px}
+.panel-sub{font-size:11px;color:var(--muted);margin-bottom:24px}
+.control{margin-bottom:22px}
+.control-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.control-head label{font-size:12px;font-weight:600}
+.control-head output{font-size:11px;color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.control small{font-size:10px;color:var(--muted)}
+.divider{height:1px;background:var(--line);margin:20px 0}
+.filter-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.filter{
+  height:75px;border:1px solid var(--line);border-radius:9px;
+  background:#24252a;color:white;font-size:11px;overflow:hidden;
+}
+.filter .preview{height:47px;background:linear-gradient(135deg,#bd7956,#303d4c,#e0ae70)}
+.filter:nth-child(2) .preview{filter:grayscale(1)}
+.filter:nth-child(3) .preview{filter:sepia(1)}
+.filter:nth-child(4) .preview{filter:saturate(2)}
+.filter:nth-child(5) .preview{filter:hue-rotate(35deg)}
+.filter:nth-child(6) .preview{filter:contrast(1.6)}
+.filter span{display:block;padding:5px}
+.filter.active{border-color:var(--accent)}
+.panel-button{
+  width:100%;padding:11px;border:1px solid var(--line);
+  background:var(--panel2);color:white;border-radius:8px;
+  font-size:11px;font-weight:700;margin-top:9px;
+}
+.panel-button:hover{border-color:var(--accent)}
+.panel-button.orange{background:var(--accent);color:#17100c;border:0}
+select,.text-input{
+  width:100%;background:#24252a;color:white;border:1px solid var(--line);
+  padding:11px;border-radius:8px;margin-top:8px;outline:none;
+}
+.layers-panel{margin:0 2px 22px;padding:10px;background:#202126;border:1px solid var(--line);border-radius:11px}
+.layers-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;color:#c9c9ce;font-size:10px;font-weight:700}
+.layer-add{border:1px solid #75422e;background:#30231e;color:#ff966b;border-radius:6px;padding:5px 8px;font-size:10px}
+.layer-list{display:flex;flex-direction:column;gap:5px;max-height:230px;overflow:auto}
+.layer-row{display:flex;align-items:center;gap:6px;padding:8px 7px;border:1px solid transparent;border-radius:7px;background:#292a30;color:#ddd;font-size:10px;min-width:0}
+.layer-row.selected{border-color:var(--accent);background:#35251f}
+.layer-icon{width:20px;text-align:center;font-size:14px;flex-shrink:0}
+.layer-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left}
+.layer-row button{border:0;background:transparent;color:#aaa;padding:2px 3px;font-size:12px;line-height:1}
+.layer-row button:hover{color:var(--accent)}
+.layer-row .is-off{opacity:.35}.layer-row .is-locked{color:#ffb27f}
+.layer-empty{font-size:10px;color:var(--muted);padding:10px 3px;line-height:1.5}
+.layer-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+.layer-actions button{background:#292a30;border:1px solid var(--line);color:#ccc;border-radius:6px;padding:6px 2px;font-size:9px}
+.layer-actions button:hover{border-color:var(--accent);color:var(--accent)}
+.layer-actions button:disabled{opacity:.3;cursor:not-allowed}
+.layer-hint{font-size:9px;line-height:1.5;color:#858791;margin-top:8px}
+
+.mobile-tools{display:none}
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);
+  background:#292b31;border:1px solid #444;color:white;
+  border-radius:9px;padding:12px 18px;font-size:12px;
+  opacity:0;transition:.25s;pointer-events:none;z-index:100;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1000px){
+  .workspace{grid-template-columns:190px minmax(0,1fr)}
+  .rightbar{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}
+  .rightbar .filter-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:650px){
+  .topbar{height:58px;padding:0 12px}
+  .brand{font-size:17px}
+  .btn{padding:9px;font-size:10px}
+  .workspace{display:flex;flex-direction:column}
+  .sidebar{display:none}
+  .main{order:1}
+  .stage{min-height:370px;padding:12px}
+  canvas{max-height:55vh}
+  .rightbar{order:2;border-top:1px solid var(--line);padding:17px}
+  .canvas-toolbar{height:45px;padding:0 10px}
+  .canvas-toolbar span{font-size:10px}
+  .mobile-tools{
+    display:flex;overflow-x:auto;gap:7px;padding:10px;
+    background:#1b1c20;border-bottom:1px solid var(--line);
+  }
+  .mobile-tools button{
+    flex-shrink:0;background:#292a30;border:1px solid var(--line);
+    color:white;border-radius:8px;padding:9px 13px;font-size:11px;
+  }
+  .mobile-tools button.active{border-color:var(--accent);color:var(--accent)}
+  .rightbar .filter-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><div class="logo">✦</div> PIXORA <span>STUDIO</span></div>
+  <div class="top-actions">
+    <button class="btn" id="undo">↶ Undo</button>
+    <button class="btn" id="redo">↷ Redo</button>
+    <span id="saveStatus" class="save-status">● Not saved</span>
+    <button class="btn" id="saveProject">Save</button>
+    <button class="btn primary" id="download">↓ Export</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="section-title">YOUR PROJECT</div>
+    <label class="upload-box" for="fileInput">
+      <div class="big">📁</div>
+      <p><strong>Upload an image</strong><br>JPG, PNG, WEBP<br>Click to browse</p>
+    </label>
+    <input type="file" id="fileInput" accept="image/*" hidden>
+
+    <div class="section-title">EDITING TOOLS</div>
+    <div class="tool-grid">
+      <button class="tool active" data-tab="adjust"><span class="ico">☀️</span>Adjust</button>
+      <button class="tool" data-tab="filters"><span class="ico">🎨</span>Filters</button>
+      <button class="tool" data-tab="effects"><span class="ico">✨</span>Effects</button>
+      <button class="tool" data-tab="crop"><span class="ico">✂️</span>Crop</button>
+      <button class="tool" data-tab="text"><span class="ico">T</span>Text</button>
+      <button class="tool" data-tab="draw"><span class="ico">🖌️</span>Draw</button>
+      <button class="tool" data-tab="stickers"><span class="ico">🌟</span>Stickers</button>
+      <button class="tool" data-tab="transform"><span class="ico">🔄</span>Transform</button>
+      <button class="tool" data-tab="background"><span class="ico">🖼️</span>Background</button>
+    </div>
+    <div class="section-title">LAYERS</div>
+    <div class="layers-panel">
+      <div class="layers-toolbar"><span>Composition</span><button type="button" class="layer-add" id="addTextLayer">＋ Text</button></div>
+      <div id="layerList" class="layer-list"><div class="layer-empty">Upload an image to see its layers.</div></div>
+      <div class="layer-actions"><button type="button" id="layerUp">↑ Up</button><button type="button" id="layerDown">↓ Down</button><button type="button" id="layerRename">Rename</button><button type="button" id="layerDelete">Delete</button></div>
+      <p class="layer-hint">Select a layer to manage it. Locked layers cannot be deleted or reordered.</p>
+    </div>
+    <div class="section-title">PROJECT</div>
+    <button class="panel-button" id="reset">↻ Reset all edits</button>
+    <button class="panel-button" id="newProject">＋ New project</button>
+  </aside>
+
+  <main class="main">
+    <div class="canvas-toolbar">
+      <span id="imageName">Untitled project</span>
+      <div class="canvas-actions">
+        <button class="mini" id="zoomOut">−</button>
+        <button class="mini" id="zoomLabel">100%</button>
+        <button class="mini" id="zoomIn">＋</button>
+        <button class="mini" id="fit">Fit</button>
+      </div>
+    </div>
+    <div class="mobile-tools">
+      <button data-tab="adjust" class="active">☀ Adjust</button>
+      <button data-tab="filters">🎨 Filters</button>
+      <button data-tab="effects">✨ Effects</button>
+      <button data-tab="crop">✂ Crop</button>
+      <button data-tab="text">T Text</button>
+      <button data-tab="draw">🖌 Draw</button>
+      <button data-tab="stickers">🌟 Stickers</button>
+      <button data-tab="transform">🔄 Rotate</button>
+      <button data-tab="background">🖼 Background</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="empty" id="empty">
+        <div class="symbol">📸</div>
+        <h2>Bring your vision to life.</h2>
+        <p>Upload a photo to start editing. Explore professional tools, creative filters and stunning effects.</p>
+        <button onclick="document.getElementById('fileInput').click()">Choose a photo ↗</button>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap" hidden>
+        <canvas id="canvas" width="900" height="600"></canvas>
+      </div>
+    </div>
+  </main>
+
+  <aside class="rightbar">
+    <h2 class="panel-heading" id="panelTitle">Adjustments</h2>
+    <p class="panel-sub" id="panelSub">Fine-tune your image.</p>
+    <div id="panelContent"></div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$('canvas'),ctx=canvas.getContext('2d');
+const state={
+ image:null,name:'',tab:'adjust',
+ brightness:100,contrast:100,saturation:100,
+ exposure:100,warmth:0,blur:0,grain:0,vignette:0,
+ filter:'Original',rotation:0,flipX:1,flipY:1,
+ bg:'#25262a',brush:'#ff7138',brushSize:8,
+ zoom:100,history:[],future:[],drawing:false,
+ crop:null,dragStart:null,overlays:[],selectedLayerId:null
+};
+const filters={
+ Original:'none',Mono:'grayscale(1)',Vintage:'sepia(.75) contrast(1.1)',
+ Vivid:'saturate(1.8) contrast(1.1)',Cinematic:'contrast(1.2) saturate(.8) sepia(.18)',
+ Cool:'hue-rotate(15deg) saturate(1.2)',Warm:'sepia(.25) saturate(1.2)',
+ Noir:'grayscale(1) contrast(1.7)',Dream:'brightness(1.1) saturate(1.3) blur(.3px)',
+ Fade:'contrast(.8) brightness(1.1) saturate(.7)',Retro:'sepia(.4) contrast(1.2)'
+};
+
+let layerCounter=0;
+function makeLayerId(){return 'pixora-layer-'+Date.now().toString(36)+'-'+(++layerCounter).toString(36)}
+function escapeLayerName(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normalizeLayers(){
+ state.overlays=(state.overlays||[]).map(layer=>({...layer,id:layer.id||makeLayerId(),name:layer.name||(layer.type==='text'?'Text layer':layer.type==='sticker'?'Sticker':'Drawing'),visible:layer.visible!==false,locked:layer.locked===true}));
+ if(!state.overlays.some(layer=>layer.id===state.selectedLayerId))state.selectedLayerId=state.overlays.length?state.overlays[state.overlays.length-1].id:null;
+}
+function selectedLayer(){return state.overlays.find(layer=>layer.id===state.selectedLayerId)||null}
+function renderLayers(){
+ const list=$('layerList');if(!list)return;normalizeLayers();
+ const rows=[...state.overlays].reverse().map(layer=>{const ico=layer.type==='text'?'T':layer.type==='sticker'?'✦':'〰';return `<div class="layer-row ${layer.id===state.selectedLayerId?'selected':''}" data-layer-id="${layer.id}"><span class="layer-icon">${ico}</span><button class="layer-name" type="button" data-layer-action="select">${escapeLayerName(layer.name)}</button><button type="button" data-layer-action="visibility" class="${layer.visible?'':'is-off'}" title="Toggle visibility">${layer.visible?'◉':'○'}</button><button type="button" data-layer-action="lock" class="${layer.locked?'is-locked':''}" title="Toggle lock">${layer.locked?'🔒':'🔓'}</button></div>`}).join('');
+ list.innerHTML='<div class="layer-row" data-layer-id="base-photo"><span class="layer-icon">▧</span><span class="layer-name">Original photo</span><span style="font-size:9px;color:#888">BASE</span></div>'+(rows||'<div class="layer-empty">No added layers yet. Add text, stickers or drawings to build your composition.</div>');
+ const l=selectedLayer(),locked=!l||l.locked;$('layerUp').disabled=locked||state.overlays.indexOf(l)>=state.overlays.length-1;$('layerDown').disabled=locked||state.overlays.indexOf(l)<=0;$('layerRename').disabled=locked;$('layerDelete').disabled=locked;
+}
+function handleLayerListClick(e){
+ const row=e.target.closest('[data-layer-id]');if(!row)return;const id=row.dataset.layerId;if(id==='base-photo'){state.selectedLayerId=null;renderLayers();return}
+ const l=state.overlays.find(x=>x.id===id);if(!l)return;const action=e.target.closest('[data-layer-action]')?.dataset.layerAction||'select';
+ if(action==='visibility'){l.visible=!l.visible;state.selectedLayerId=id;render();return}if(action==='lock'){l.locked=!l.locked;state.selectedLayerId=id;renderLayers();queueAutoSave();return}state.selectedLayerId=id;renderLayers();
+}
+
+function toast(message){
+ $('toast').textContent=message;
+ $('toast').classList.add('show');
+ setTimeout(()=>$('toast').classList.remove('show'),2200);
+}
+function hasImage(){
+ if(!state.image){toast('Upload an image first!');return false}
+ return true;
+}
+function saveHistory(){
+ if(!hasImage())return;
+ state.history.push(canvas.toDataURL());
+ if(state.history.length>25)state.history.shift();
+ state.future=[];
+ updateHistoryButtons();
+}
+function updateHistoryButtons(){
+ $('undo').disabled=!state.history.length;
+ $('redo').disabled=!state.future.length;
+}
+function restore(data){
+ const img=new Image();
+ img.onload=()=>{canvas.width=img.width;canvas.height=img.height;ctx.drawImage(img,0,0)};
+ img.src=data;
+}
+$('undo').onclick=()=>{
+ if(!state.history.length)return;
+ state.future.push(canvas.toDataURL());
+ restore(state.history.pop());updateHistoryButtons();
+};
+$('redo').onclick=()=>{
+ if(!state.future.length)return;
+ state.history.push(canvas.toDataURL());
+ restore(state.future.pop());updateHistoryButtons();
+};
+
+$('fileInput').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) return toast('Please select an image.');
+
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+
+  img.onload = () => {
+    state.image = img;
+    state.name = file.name;
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    state.history = [];
+    state.future = [];
+    state.overlays = [];
+    state.selectedLayerId = null;
+    state.crop = null;
+    state.brightness = 100;
+    state.contrast = 100;
+    state.saturation = 100;
+    state.exposure = 100;
+    state.warmth = 0;
+    state.blur = 0;
+    state.grain = 0;
+    state.vignette = 0;
+    state.filter = 'Original';
+    state.rotation = 0;
+    state.flipX = 1;
+    state.flipY = 1;
+    state.zoom = 100;
+    canvas.style.transform = 'scale(1)';
+    $('zoomLabel').textContent = '100%';
+    $('imageName').textContent = file.name;
+    $('empty').hidden = true;
+    $('canvasWrap').hidden = false;
+    render();
+    showTab('adjust');
+    toast('Image loaded successfully!');
+    URL.revokeObjectURL(url);
+  };
+
+  img.onerror = () => {
+    toast('Could not load this image.');
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+};
+
+function render() {
+  if (!state.image) return;
+
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.save();
+  ctx.clearRect(0, 0, w, h);
+
+  // Background
+  ctx.fillStyle = state.bg;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.translate(w / 2, h / 2);
+  ctx.scale(state.flipX, state.flipY);
+  ctx.rotate(state.rotation * Math.PI / 180);
+
+  const rw = Math.abs(state.rotation % 180) === 90 ? h : w;
+  const rh = Math.abs(state.rotation % 180) === 90 ? w : h;
+
+  // Scale blur according to image resolution
+  const blurAmount = state.blur * Math.max(w, h) / 1000;
+
+  // Build the complete filter
+  let filterString = `
+    brightness(${state.brightness * state.exposure / 100}%)
+    contrast(${state.contrast}%)
+    saturate(${state.saturation}%)
+    blur(${blurAmount}px)
+  `;
+
+  if (state.filter && filters[state.filter]) {
+    if (state.filter !== 'Original') {
+      filterString += ' ' + filters[state.filter];
+    }
+  }
+
+  // Draw image with all filters
+  ctx.filter = filterString;
+  ctx.drawImage(
+    state.image,
+    -rw / 2,
+    -rh / 2,
+    rw,
+    rh
+  );
+
+  ctx.filter = 'none';
+
+  // Warmth
+  if (state.warmth !== 0) {
+    ctx.globalCompositeOperation = 'soft-light';
+
+    ctx.fillStyle = state.warmth > 0
+      ? `rgba(255, 145, 65, ${Math.abs(state.warmth) / 100})`
+      : `rgba(65, 135, 255, ${Math.abs(state.warmth) / 100})`;
+
+    ctx.fillRect(-rw / 2, -rh / 2, rw, rh);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  ctx.restore();
+
+  // Text, stickers and drawings
+  normalizeLayers();
+  state.overlays.forEach(item => {
+    if(item.visible===false)return;
+    ctx.save();
+
+    if (item.type === 'text') {
+      ctx.font = `${item.weight || 'bold'} ${item.size}px ${item.font || 'Arial'}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = '#0009';
+      ctx.shadowBlur = 4;
+      ctx.fillStyle = item.color;
+      ctx.fillText(item.text, item.x * w, item.y * h);
+
+    } else if (item.type === 'sticker') {
+      ctx.font = `${item.size}px Arial`;
+      ctx.textAlign = 'center';
+      ctx.fillText(item.text, item.x * w, item.y * h);
+
+    } else if (item.type === 'path') {
+      ctx.strokeStyle = item.color;
+      ctx.lineWidth = item.size;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+
+      item.points.forEach((p, i) => {
+        if (i === 0) {
+          ctx.moveTo(p.x * w, p.y * h);
+        } else {
+          ctx.lineTo(p.x * w, p.y * h);
+        }
+      });
+
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  });
+
+  // Vignette
+  if (state.vignette > 0) {
+    const gradient = ctx.createRadialGradient(
+      w / 2, h / 2, Math.min(w, h) * 0.2,
+      w / 2, h / 2, Math.max(w, h) * 0.72
+    );
+
+    gradient.addColorStop(0, 'transparent');
+    gradient.addColorStop(
+      1,
+      `rgba(0,0,0,${state.vignette / 100})`
+    );
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // Film grain
+  if (state.grain > 0) {
+    const count = Math.round(w * h * state.grain / 1500);
+
+    for (let i = 0; i < count; i++) {
+      ctx.fillStyle = Math.random() > 0.5
+        ? '#ffffff30'
+        : '#00000030';
+
+      ctx.fillRect(
+        Math.random() * w,
+        Math.random() * h,
+        1.5,
+        1.5
+      );
+    }
+  }
+
+  // Crop selection overlay
+  if (state.crop) {
+    const x = state.crop.x * w;
+    const y = state.crop.y * h;
+    const cw = state.crop.w * w;
+    const ch = state.crop.h * h;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.52)';
+    ctx.beginPath();
+    ctx.rect(0, 0, w, h);
+    ctx.rect(x, y, cw, ch);
+    ctx.fill('evenodd');
+    ctx.strokeStyle = '#ff7138';
+    ctx.lineWidth = Math.max(2, w / 500);
+    ctx.setLineDash([10, 6]);
+    ctx.strokeRect(x, y, cw, ch);
+    ctx.restore();
+  }
+
+  renderLayers();
+  queueAutoSave();
+}
+
+function slider(label,key,min,max,step=1){
+ return `<div class="control"><div class="control-head"><label>${label}</label><output id="out-${key}">${state[key]}</output></div><input type="range" min="${min}" max="${max}" step="${step}" value="${state[key]}" data-key="${key}"></div>`;
+}
+
+function bindSliders() {
+  document.querySelectorAll('[data-key]').forEach(input => {
+
+    input.addEventListener('input', () => {
+      const key = input.dataset.key;
+
+      state[key] = Number(input.value);
+
+      const output = document.getElementById('out-' + key);
+
+      if (output) {
+        output.textContent = input.value;
+      }
+
+      render();
+    });
+
+    input.addEventListener('change', () => {
+      saveHistory();
+    });
+
+  });
+}
+
+function showTab(tab){
+ state.tab=tab;
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ const titles={
+  adjust:['Adjustments','Control the look of your photo.'],
+  filters:['Creative filters','Give your photos a new mood.'],
+  effects:['Special effects','Add depth and atmosphere.'],
+  crop:['Crop & composition','Trim your image.'],
+  text:['Typography','Add beautiful text to your photo.'],
+  draw:['Drawing studio','Draw directly on your image.'],
+  stickers:['Stickers','Add fun decorative elements.'],
+  transform:['Transform','Rotate and flip your image.'],
+  background:['Background','Change your canvas background.']
+ };
+ $('panelTitle').textContent=titles[tab][0];
+ $('panelSub').textContent=titles[tab][1];
+ let html='';
+ if(tab==='adjust'){
+  html=slider('Brightness','brightness',0,200)+
+  slider('Contrast','contrast',0,200)+
+  slider('Saturation','saturation',0,200)+
+  slider('Exposure','exposure',0,200)+
+  slider('Warmth','warmth',-100,100);
+  html+=`<button class="panel-button" id="resetAdjust">Reset adjustments</button>`;
+ }else if(tab==='filters'){
+  html='<div class="filter-grid">'+Object.keys(filters).map(f=>
+   `<button class="filter ${state.filter===f?'active':''}" data-filter="${f}"><div class="preview"></div><span>${f}</span></button>`
+  ).join('')+'</div>';
+ }else if(tab==='effects'){
+  html=slider('Blur','blur',0,100)+slider('Film grain','grain',0,100)+slider('Vignette','vignette',0,100)+
+  `<button class="panel-button" id="clearEffects">Clear effects</button>`;
+ }else if(tab==='crop'){
+  html=`<p style="font-size:12px;color:#aaa;line-height:1.7">Choose a crop ratio or select an area by dragging on your image.</p>
+  <select id="ratio"><option value="free">Free crop</option><option value="1">Square 1:1</option><option value="1.7778">Landscape 16:9</option><option value=".5625">Portrait 9:16</option><option value="1.3333">Photo 4:3</option></select>
+  <button class="panel-button orange" id="applyCrop">Apply crop selection</button>
+  <button class="panel-button" id="cancelCrop">Cancel selection</button>`;
+ }else if(tab==='text'){
+  html=`<input class="text-input" id="textValue" placeholder="Type something amazing...">
+  <label style="font-size:11px;display:block;margin-top:15px">Text color</label>
+  <input type="color" id="textColor" value="#ffffff" style="width:100%;height:38px;margin-top:8px">
+  <label style="font-size:11px;display:block;margin-top:15px">Font size</label>
+  <input type="range" id="textSize" min="15" max="120" value="48">
+  <select id="textFont"><option>Arial</option><option>Georgia</option><option>Impact</option><option>Courier New</option><option>Verdana</option></select>
+  <button class="panel-button orange" id="addText">＋ Add text</button>
+  <p style="font-size:10px;color:#888;margin-top:12px">Tap the image to position your next text element.</p>`;
+ }else if(tab==='draw'){
+  html=`<label style="font-size:12px">Brush color</label>
+  <input type="color" id="brushColor" value="${state.brush}" style="width:100%;height:40px;margin:10px 0">
+  <div class="control"><div class="control-head"><label>Brush size</label><output id="brushOut">${state.brushSize}</output></div>
+  <input type="range" id="brushSize" min="1" max="60" value="${state.brushSize}"></div>
+  <button class="panel-button orange" id="drawToggle">Start drawing</button>
+  <button class="panel-button" id="clearDraw">Clear drawing</button>
+  <p style="font-size:10px;color:#888;margin-top:12px">Use your finger or mouse to draw on the photo.</p>`;
+ }else if(tab==='stickers'){
+  const stickers=['❤️','⭐','🔥','✨','🌸','💎','☀️','🌈','🦋','👑','💫','🎀','😎','🌻','💖','⚡'];
+  html=`<p style="font-size:11px;color:#aaa;margin-bottom:12px">Select a sticker, then tap the photo to place it.</p>
+  <div class="filter-grid">${stickers.map(s=>`<button class="filter sticker" data-sticker="${s}" style="font-size:25px">${s}</button>`).join('')}</div>
+  <div class="control" style="margin-top:20px"><label style="font-size:11px">Sticker size</label><input type="range" id="stickerSize" min="20" max="120" value="55"></div>`;
+ }else if(tab==='transform'){
+  html=`<button class="panel-button" id="rotateLeft">↶ Rotate left 90°</button>
+  <button class="panel-button" id="rotateRight">↷ Rotate right 90°</button>
+  <button class="panel-button" id="flipH">⇆ Flip horizontal</button>
+  <button class="panel-button" id="flipV">⇅ Flip vertical</button>`;
+ }else if(tab==='background'){
+  html=`<label style="font-size:12px">Canvas background</label>
+  <input type="color" id="bgColor" value="${state.bg}" style="width:100%;height:40px;margin-top:12px">
+  <button class="panel-button" id="bgDark">Dark background</button>
+  <button class="panel-button" id="bgWhite">White background</button>`;
+ }
+ $('panelContent').innerHTML=html;
+ bindSliders();bindPanelActions();
+}
+function bindPanelActions(){
+ const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
+ on('resetAdjust',()=>{['brightness','contrast','saturation','exposure','warmth'].forEach(k=>state[k]=100);state.warmth=0;render();showTab('adjust');saveHistory()});
+ on('clearEffects',()=>{state.blur=state.grain=state.vignette=0;render();showTab('effects');saveHistory()});
+ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{
+  saveHistory();state.filter=b.dataset.filter;render();showTab('filters');
+ });
+ on('rotateLeft',()=>transform(-90));
+ on('rotateRight',()=>transform(90));
+ on('flipH',()=>{saveHistory();state.flipX*=-1;render()});
+ on('flipV',()=>{saveHistory();state.flipY*=-1;render()});
+ on('addText',()=>{
+  if(!hasImage())return;
+  const value=$('textValue').value.trim();if(!value)return toast('Enter some text first.');
+  saveHistory();
+  const l={id:makeLayerId(),name:value.slice(0,24)||'Text layer',type:'text',text:value,color:$('textColor').value,size:+$('textSize').value,font:$('textFont').value,x:.5,y:.5,visible:true,locked:false};state.overlays.push(l);state.selectedLayerId=l.id;
+  render();toast('Text added! Tap image to reposition.');
+ });
+ on('drawToggle',()=>{
+  if(!hasImage())return;
+  drawingEnabled=!drawingEnabled;
+  $('drawToggle').textContent=drawingEnabled?'Stop drawing':'Start drawing';
+ });
+ on('clearDraw',()=>{
+  saveHistory();state.overlays=state.overlays.filter(x=>x.type!=='path');render();
+ });
+ on('bgDark',()=>setBackground('#25262a'));
+ on('bgWhite',()=>setBackground('#ffffff'));
+ const color=$('bgColor');
+ if(color)color.oninput=()=>{state.bg=color.value;render()};
+ const brush=$('brushColor');
+ if(brush)brush.oninput=()=>state.brush=brush.value;
+ const bs=$('brushSize');
+ if(bs)bs.oninput=()=>{state.brushSize=+bs.value;$('brushOut').textContent=bs.value};
+ const ss=$('stickerSize');
+ if(ss)ss.oninput=()=>stickerSize=+ss.value;
+ on('applyCrop',applyCrop);
+ on('cancelCrop',()=>{state.crop=null;render();toast('Crop cancelled')});
+}
+function transform(deg){
+ if(!hasImage())return;
+ saveHistory();
+ const old=state.image;
+ const temp=document.createElement('canvas');
+ temp.width=canvas.width;temp.height=canvas.height;
+ temp.getContext('2d').drawImage(canvas,0,0);
+ state.rotation=(state.rotation+deg)%360;
+ const swap=Math.abs(state.rotation)%180===90;
+ canvas.width=swap?temp.height:temp.width;
+ canvas.height=swap?temp.width:temp.height;
+ // Bake the current image into a new image for reliable rotation.
+ const img=new Image();
+ img.onload=()=>{
+  state.image=img;state.rotation=0;state.flipX=state.flipY=1;
+  state.overlays=[];render();
+ };
+ img.src=temp.toDataURL();
+}
+function setBackground(c){state.bg=c;render();saveHistory()}
+let drawingEnabled=false,stickerSize=55,selectedSticker=null;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('layerList').addEventListener('click',handleLayerListClick);
+$('layerUp').onclick=()=>{const l=selectedLayer();if(!l||l.locked)return;const i=state.overlays.indexOf(l);if(i<state.overlays.length-1){[state.overlays[i],state.overlays[i+1]]=[state.overlays[i+1],state.overlays[i]];render()}};
+$('layerDown').onclick=()=>{const l=selectedLayer();if(!l||l.locked)return;const i=state.overlays.indexOf(l);if(i>0){[state.overlays[i],state.overlays[i-1]]=[state.overlays[i-1],state.overlays[i]];render()}};
+$('layerRename').onclick=()=>{const l=selectedLayer();if(!l||l.locked)return;const n=prompt('Enter a name for this layer:',l.name);if(n&&n.trim()){l.name=n.trim().slice(0,40);renderLayers();queueAutoSave()}};
+$('layerDelete').onclick=()=>{const l=selectedLayer();if(!l||l.locked)return;if(!confirm('Delete "'+l.name+'"?'))return;state.overlays=state.overlays.filter(x=>x.id!==l.id);state.selectedLayerId=state.overlays.length?state.overlays[state.overlays.length-1].id:null;render()};
+$('addTextLayer').onclick=()=>{showTab('text');$('textValue')?.focus()};
+document.addEventListener('click',e=>{
+ const sticker=e.target.closest('[data-sticker]');
+ if(sticker){selectedSticker=sticker.dataset.sticker;toast('Sticker selected. Tap the photo to place it.')}
+});
+let cropStart=null;
+function pointerPosition(e){
+ const rect=canvas.getBoundingClientRect();
+ return {x:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))};
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(!hasImage())return;
+ const p=pointerPosition(e);
+ if(selectedSticker){
+  saveHistory();
+  const size=+$('stickerSize')?.value||stickerSize;
+  const l={id:makeLayerId(),name:'Sticker '+selectedSticker,type:'sticker',text:selectedSticker,x:p.x,y:p.y,size,visible:true,locked:false};state.overlays.push(l);state.selectedLayerId=l.id;
+  selectedSticker=null;render();toast('Sticker added!');return;
+ }
+ if(state.tab==='text'){
+  const chosen=selectedLayer();const target=chosen&&chosen.type==='text'?chosen:[...state.overlays].reverse().find(x=>x.type==='text'&&!x.locked);
+  if(target&&!target.locked){target.x=p.x;target.y=p.y;state.selectedLayerId=target.id;render()}
+  return;
+ }
+ if(state.tab==='crop'){cropStart=p;state.crop={x:p.x,y:p.y,w:0,h:0};canvas.setPointerCapture(e.pointerId);return}
+ if(drawingEnabled&&state.tab==='draw'){
+  saveHistory();
+  const l={id:makeLayerId(),name:'Drawing layer',type:'path',color:state.brush,size:state.brushSize,points:[p],visible:true,locked:false};state.overlays.push(l);state.selectedLayerId=l.id;
+  state.drawing=true;canvas.setPointerCapture(e.pointerId);
+ }
+});
+canvas.addEventListener('pointermove', e => {
+  const p = pointerPosition(e);
+
+  if (state.tab === 'crop' && cropStart) {
+    state.crop = {
+      x: Math.min(cropStart.x, p.x),
+      y: Math.min(cropStart.y, p.y),
+      w: Math.abs(p.x - cropStart.x),
+      h: Math.abs(p.y - cropStart.y)
+    };
+    render();
+    return;
+  }
+
+  if (state.drawing) {
+    const path = state.overlays[state.overlays.length - 1];
+    path.points.push(p);
+    render();
+  }
+});
+
+canvas.addEventListener('pointerup', () => {
+  state.drawing = false;
+  cropStart = null;
+  queueAutoSave();
+});
+canvas.addEventListener('pointercancel', () => {
+  state.drawing = false;
+  cropStart = null;
+});
+
+function applyCrop() {
+  if (!hasImage()) return;
+  if (!state.crop) return toast('Drag over the image to select a crop area.');
+
+  const selection = { ...state.crop };
+  const sourceW = canvas.width;
+  const sourceH = canvas.height;
+
+  let x = Math.max(0, Math.min(1, selection.x)) * sourceW;
+  let y = Math.max(0, Math.min(1, selection.y)) * sourceH;
+  let w = Math.min(1 - selection.x, selection.w) * sourceW;
+  let h = Math.min(1 - selection.y, selection.h) * sourceH;
+
+  const ratio = $('ratio')?.value || 'free';
+  if (ratio !== 'free' && w > 0 && h > 0) {
+    const target = Number(ratio);
+    if (w / h > target) {
+      const newW = h * target;
+      x += (w - newW) / 2;
+      w = newW;
+    } else {
+      const newH = w / target;
+      y += (h - newH) / 2;
+      h = newH;
+    }
+  }
+
+  x = Math.max(0, Math.round(x));
+  y = Math.max(0, Math.round(y));
+  w = Math.min(sourceW - x, Math.round(w));
+  h = Math.min(sourceH - y, Math.round(h));
+
+  if (w < 10 || h < 10) return toast('Select a larger crop area.');
+
+  // Remove the selection overlay before capturing the edited image.
+  state.crop = null;
+  render();
+  saveHistory();
+
+  const temp = document.createElement('canvas');
+  temp.width = w;
+  temp.height = h;
+  temp.getContext('2d').drawImage(canvas, x, y, w, h, 0, 0, w, h);
+
+  const img = new Image();
+  img.onload = () => {
+    state.image = img;
+    canvas.width = w;
+    canvas.height = h;
+    state.overlays = [];
+    state.rotation = 0;
+    state.flipX = 1;
+    state.flipY = 1;
+
+    // The crop contains the current rendered look, so reset adjustments
+    // to prevent applying the same effects a second time.
+    state.brightness = 100;
+    state.contrast = 100;
+    state.saturation = 100;
+    state.exposure = 100;
+    state.warmth = 0;
+    state.blur = 0;
+    state.grain = 0;
+    state.vignette = 0;
+    state.filter = 'Original';
+
+    render();
+    toast('Crop applied successfully!');
+  };
+  img.src = temp.toDataURL('image/png');
+}
+$('reset').onclick=()=>{
+ if(!hasImage())return;
+ if(!confirm('Reset all edits?'))return;
+ saveHistory();
+ state.brightness=state.contrast=state.saturation=state.exposure=100;
+ state.warmth=state.blur=state.grain=state.vignette=0;
+ state.filter='Original';state.rotation=0;state.flipX=state.flipY=1;
+ state.overlays=[];render();showTab('adjust');
+};
+$('newProject').onclick = async () => {
+  if (!confirm('Start a new project? Your saved project will also be cleared.')) return;
+  state.image = null;
+  state.name = '';
+  state.history = [];
+  state.future = [];
+  state.overlays = [];
+  state.selectedLayerId = null;
+  state.crop = null;
+  $('fileInput').value = '';
+  $('canvasWrap').hidden = true;
+  $('empty').hidden = false;
+  $('imageName').textContent = 'Untitled project';
+  updateHistoryButtons();
+  await deleteSavedProject();
+  setSaveStatus('Not saved', '');
+  toast('New project started.');
+};
+$('download').onclick=()=>{
+ if(!hasImage())return;
+ const link=document.createElement('a');
+ const format=confirm('Press OK for PNG. Press Cancel for JPEG.')?'image/png':'image/jpeg';
+ link.download='pixora-edited-photo.'+(format==='image/png'?'png':'jpg');
+ link.href=canvas.toDataURL(format,.95);link.click();
+ toast('Your photo has been exported!');
+};
+function zoom(amount) {
+  if (!state.image) return toast('Upload an image first!');
+  state.zoom = Math.max(25, Math.min(300, (state.zoom || 100) + amount));
+  canvas.style.transform = `scale(${state.zoom / 100})`;
+  $('zoomLabel').textContent = state.zoom + '%';
+}
+
+$('zoomIn').onclick = () => zoom(25);
+$('zoomOut').onclick = () => zoom(-25);
+
+$('fit').onclick = () => {
+  state.zoom = 100;
+  canvas.style.transform = 'scale(1)';
+  $('zoomLabel').textContent = 'Fit';
+};
+
+$('zoomLabel').onclick = () => {
+  state.zoom = 100;
+  canvas.style.transform = 'scale(1)';
+  $('zoomLabel').textContent = '100%';
+};
+
+// ------------------------------
+// PIXORA PROJECT AUTO-SAVE
+// ------------------------------
+const DB_NAME = 'pixora-studio-db';
+const DB_VERSION = 1;
+const PROJECT_KEY = 'last-project';
+let dbPromise;
+let saveTimer = null;
+let restoringProject = false;
+
+function openProjectDB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) {
+      reject(new Error('IndexedDB is not available in this browser.'));
+      return;
+    }
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains('projects')) {
+        database.createObjectStore('projects');
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Could not open project storage.'));
+  });
+  return dbPromise;
+}
+
+function setSaveStatus(message, className) {
+  const el = $('saveStatus');
+  if (!el) return;
+  el.textContent = '● ' + message;
+  el.className = 'save-status' + (className ? ' ' + className : '');
+}
+
+function imageToDataURL(image) {
+  const temp = document.createElement('canvas');
+  temp.width = image.naturalWidth || image.width;
+  temp.height = image.naturalHeight || image.height;
+  temp.getContext('2d').drawImage(image, 0, 0);
+  return temp.toDataURL('image/png');
+}
+
+function queueAutoSave() {
+  if (restoringProject || !state.image) return;
+  setSaveStatus('Changes pending', '');
+  clearTimeout(saveTimer);
